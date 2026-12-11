@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Accessible film calendar redesign</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Archivo:wght@700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+      --navy: #16224a;
+      --mint: #a8e6d2;
+      --pink: #ffc9dc;
+      --hot: #b0185a;
+      --teal: #0e5a4c;
+      --ink: #16224a;
+      --muted: #4a5470;
+      --bg: #f2f3f7;
+      --cell: #fff;
+      --line: #c9cede
+    }
+
+    * {
+      box-sizing: border-box;
+      min-width: 0
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 17px/1.5 "Atkinson Hyperlegible", system-ui, sans-serif;
+      overflow-x: clip
+    }
+
+    .sr {
+      position: absolute !important;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      clip-path: inset(50%);
+      white-space: nowrap
+    }
+
+    a {
+      color: var(--navy)
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--hot);
+      outline-offset: 3px;
+      border-radius: 2px
+    }
+
+    @media (prefers-reduced-motion:reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation: none !important;
+        transition: none !important
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <style>
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: clamp(20px, 3vw, 40px) max(4vw, 12px) 48px
+    }
+
+    h1 {
+      font: 800 clamp(32px, 5vw, 48px)/1.05 Archivo, system-ui, sans-serif;
+      margin: 0 0 20px;
+      text-wrap: balance
+    }
+  </style>
+  <main>
+    <h1>Film calendar</h1>
+    <style>
+      .wrap {
+        overflow-x: auto;
+        border-radius: 12px;
+        box-shadow: 0 1px 0 var(--line), 0 8px 24px rgba(22, 34, 74, .10);
+        background: var(--cell)
+      }
+
+      /* all calendar text is at least 16px (12pt), following Erickson Principle 2 */
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 1040px;
+        table-layout: fixed
+      }
+
+      caption {
+        background: var(--navy);
+        color: var(--pink);
+        font: 800 clamp(26px, 3.4vw, 36px)/1.1 Archivo, system-ui, sans-serif;
+        text-align: left;
+        padding: 18px 20px;
+        caption-side: top
+      }
+
+      caption small {
+        display: block;
+        font: 400 16px/1.4 "Atkinson Hyperlegible", sans-serif;
+        color: #fff;
+        margin-top: 4px
+      }
+
+      th {
+        background: var(--navy);
+        color: #fff;
+        font-size: 16px;
+        font-weight: 700;
+        padding: 8px 10px;
+        text-align: left;
+        border-top: 1px solid #2c3a6b
+      }
+
+      td {
+        vertical-align: top;
+        border: 1px solid var(--line);
+        padding: 0;
+        height: 170px
+      }
+
+      .d {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--mint);
+        color: var(--navy);
+        padding: 6px 10px;
+        font-weight: 700
+      }
+
+      .num {
+        font: 800 22px/1 Archivo, system-ui, sans-serif
+      }
+
+      .out .d {
+        background: #e6e8ef
+      }
+
+      .today {
+        border: 3px solid var(--hot)
+      }
+
+      .today .d {
+        background: var(--navy);
+        color: #fff
+      }
+
+      .badge {
+        margin-left: auto;
+        font-size: 16px;
+        font-weight: 700;
+        background: var(--pink);
+        color: var(--navy);
+        padding: 2px 8px;
+        border-radius: 99px
+      }
+
+      ul {
+        list-style: none;
+        margin: 0;
+        padding: 8px 10px 10px;
+        display: grid;
+        gap: 8px
+      }
+
+      li {
+        font-size: 16px;
+        line-height: 1.35
+      }
+
+      .prog {
+        display: block;
+        font-size: 16px;
+        color: var(--teal);
+        font-weight: 400
+      }
+
+      li a {
+        font-weight: 700;
+        text-underline-offset: 2px
+      }
+
+      .cnt {
+        color: var(--muted);
+        font-size: 16px;
+        white-space: nowrap
+      }
+
+      .none {
+        padding: 10px;
+        color: var(--muted);
+        font-size: 16px
+      }
+    </style>
+    <div class="wrap" id="wrap" tabindex="0" role="region" aria-labelledby="cap">
+      <table id="cal">
+        <caption id="cap">December 2026<small>Films playing at the Enzian Theater, November 29 to January 2</small>
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Sunday</th>
+            <th scope="col">Monday</th>
+            <th scope="col">Tuesday</th>
+            <th scope="col">Wednesday</th>
+            <th scope="col">Thursday</th>
+            <th scope="col">Friday</th>
+            <th scope="col">Saturday</th>
+          </tr>
+        </thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+
+  </main>
+
+  <script>
+    {
+      const P = "Paper Tiger (Digital Screenings)", P35 = "Paper Tiger (35mm Engagement)", HC = "The History of Concrete", MD = "Mulholland Drive (4K Restoration)", W = "Werwulf (35mm Engagement)", HS = "Enzian Holiday Series", HWM = HS + " · Holiday Weekday Matinees", N = "NTBTS",
+        CT = "Nirvanna the Band the Show the Movie: The Commentary Track", S11 = "Nirvanna the Band the Show: Season One, Episodes 1–4", S15 = "Nirvanna the Band the Show: Season One, Episodes 5–8", S21 = "Nirvanna the Band the Show: Season Two, Episodes 1–4", S25 = "Nirvanna the Band the Show: Season Two, Episodes 5–8";
+      const f = (t, n = 1, p = "") => ({ t, n, p });
+      // [month index, day, films]  month 10 = November, 11 = December, 0 = January
+      const days = [
+        [10, 29, [f(P)]], [10, 30, [f(P)]],
+        [11, 1, [f(P), f("All That Heaven Allows", 1, HWM)]],
+        [11, 2, [f(P35, 2), f(P)]],
+        [11, 3, [f(P), f("It's a Wonderful Life", 1, HS + " · Popcorn Flicks in the Park")]],
+        [11, 4, [f("Begotten", 1, "Freaky Fridays"), f(P35, 3), f("Les Liaisons Dangereuses", 1, "National Theatre Live")]],
+        [11, 5, [f(P35, 3), f(P)]],
+        [11, 6, [f(P, 2), f("Letters to Santa: The Polar Express", 1, HS + " · Letters to Santa"), f(P35)]],
+        [11, 7, [f(P), f("In Bruges", 1, "Cult Classics · " + HS)]],
+        [11, 8, [f(P), f("The Bishop's Wife", 1, HWM)]],
+        [11, 9, [f("The Nice Guys", 1, HS + " · Wednesday Night Pitcher Show"), f(P35, 3)]],
+        [11, 10, [f(P35), f(HC)]],
+        [11, 11, [f(P35), f(MD), f("The Long Goodbye", 1, "Saturday Matinee Classics · Enzian Film Club")]],
+        [11, 12, [f(HC, 2), f(P35), f(MD)]],
+        [11, 13, [f("Carol", 1, HS), f(P35), f(MD), f(HC)]],
+        [11, 14, [f("Popstar: Never Stop Never Stopping", 1, "Music Mondays"), f(HC)]],
+        [11, 15, [f(MD), f("White Christmas", 1, HWM)]],
+        [11, 16, [f(HC, 2), f(MD)]],
+        [11, 17, [f(CT, 1, N)]],
+        [11, 18, [f(CT, 1, N), f(S11, 1, N), f("Rare Exports", 1, HS)]],
+        [11, 19, [f(CT, 1, N), f(S21, 1, N), f(S15, 1, N), f("Rex: A Dinosaur's Story", 1, HS)]],
+        [11, 20, [f(CT, 2, N), f(S25, 1, N), f(S15, 1, N)]],
+        [11, 21, [f(S11, 1, N), f(S25, 1, N)]],
+        [11, 22, [f(S21, 1, N), f("The Shop Around the Corner", 1, HWM)]],
+        [11, 23, [f("Die Hard", 1, HS + " · Wednesday Night Pitcher Show"), f(CT, 2, N), f("TBA")]],
+        [11, 24, [f(W)]], [11, 25, [f(W, 3)]],
+        [11, 26, [f(W, 2), f("The Wizard of Oz", 1, "Peanut Butter Matinee")]],
+        [11, 27, [f(W, 4)]], [11, 28, [f(W, 2)]],
+        [11, 29, [f("Hundreds of Beavers", 1, "35mm · Cult Classics · " + HS), f(W)]],
+        [11, 30, [f(W, 2)]],
+        [11, 31, [f("Noir Year's Eve 2026", 1, "New Year's Eve Party")]],
+        [0, 1, []], [0, 2, []]
+      ];
+      const MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+      const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+      const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const now = new Date(), todayM = now.getMonth(), todayD = now.getDate(), todayY = now.getFullYear();
+      const cell = ([m, d, films], i) => {
+        const wd = WD[i % 7], full = `${wd}, ${MON[m]} ${d}`, out = m !== 11, isToday = todayY === 2026 && m === todayM && d === todayD;
+        const items = films.map(x => {
+          const prog = x.p ? `<span class="prog">${esc(x.p)}</span>` : "";
+          const cnt = x.n > 1 ? ` <span class="cnt">(${x.n} screenings)</span>` : "";
+          if (x.t === "TBA") return `<li>${prog}Title to be announced<span class="sr">, ${esc(full)}</span></li>`;
+          return `<li>${prog}<a href="https://enzian.org/calendar">${esc(x.t)}<span class="sr">, ${esc(full)}</span></a>${cnt}</li>`;
+        }).join("");
+        return `<td class="${out ? "out" : ""}${isToday ? " today" : ""}"${isToday ? ' aria-current="date"' : ""}>
+    <div class="d"><span class="num" aria-hidden="true">${out ? MON[m].slice(0, 3) + " " : ""}${d}</span><span class="sr">${esc(MON[m])} ${d}${isToday ? ", today" : ""}</span>${isToday ? '<span class="badge" aria-hidden="true">Today</span>' : ""}</div>
+    ${items ? `<ul>${items}</ul>` : `<p class="none">No films listed yet.</p>`}</td>`;
+      };
+      let rows = "";
+      for (let r = 0; r < days.length; r += 7)rows += `<tr>${days.slice(r, r + 7).map((x, j) => cell(x, r + j)).join("")}</tr>`;
+      document.getElementById("body").innerHTML = rows;
+
+    }
+  </script>
+</body>
+
+</html>
